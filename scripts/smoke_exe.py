@@ -23,6 +23,17 @@ with tempfile.TemporaryDirectory() as tmp:
             except (OSError,ValueError): time.sleep(.5)
         else: raise RuntimeError('Executable failed to serve pages within timeout')
     finally:
-        proc.terminate()
-        try: proc.wait(timeout=10)
-        except subprocess.TimeoutExpired: proc.kill(); proc.wait()
+        if proc.poll() is None:
+            if sys.platform == "win32":
+                # A PyInstaller one-file build launches a child that also holds cwd.
+                subprocess.run(
+                    ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                    check=True, timeout=15,
+                )
+            else:
+                proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
