@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="app.title">星月塔罗 · Starlight Tarot</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/web/style.css" />
+</head>
+<body>
+  <!-- Ambient Velvet Altar & Audio-Reactive Celestial Circle -->
+  <div id="altar-bg" aria-hidden="true">
+    <div class="velvet-vignette"></div>
+    <canvas id="ambient-canvas"></canvas>
+    <svg id="celestial-circle" class="celestial-circle" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="circle-lines" stroke="#e5c17b" stroke-width="1.15">
+        <circle cx="400" cy="400" r="340" stroke-dasharray="3 7" />
+        <circle cx="400" cy="400" r="315" />
+        <circle cx="400" cy="400" r="245" stroke-dasharray="10 6" opacity="0.72" />
+        <circle cx="400" cy="400" r="155" opacity="0.62" />
+        <polygon points="400,85 673,557 127,557" opacity="0.38" />
+        <polygon points="400,715 673,243 127,243" opacity="0.38" />
+        <line x1="400" y1="40" x2="400" y2="760" opacity="0.28" />
+        <line x1="40" y1="400" x2="760" y2="400" opacity="0.28" />
+        <path d="M415 320 A82 82 0 1 0 415 480 A64 64 0 1 1 415 320 Z" fill="rgba(229,193,123,0.08)" stroke="#e5c17b" stroke-width="1.25" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Top-Right Quick Floating UI (Language, Lore Companion, Settings) -->
+  <nav id="top-right-controls" class="top-right-controls" aria-label="Quick Controls">
+    <button
+      id="btn-topbar-lang"
+      class="topbar-btn"
+      type="button"
+      data-i18n-title="topbar.langTitle"
+      title="切换语言 (中文 / English)"
+    >
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"></circle>
+        <path d="M2.5 12h19"></path>
+        <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"></path>
+      </svg>
+      <span data-i18n="topbar.langShort">EN</span>
+    </button>
+
+    <button
+      id="btn-topbar-companion"
+      class="topbar-btn"
+      type="button"
+      data-i18n-title="topbar.companionTitle"
+      title="打开或置顶牌义与星象释义浮窗"
+    >
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        <path d="M12 7.5l1.1 2.2 2.4.4-1.7 1.7.4 2.4L12 13l-2.2 1.2.4-2.4-1.7-1.7 2.4-.4L12 7.5z"></path>
+      </svg>
+      <span data-i18n="topbar.companionLabel">释义窗</span>
+    </button>
+
+    <button
+      id="btn-topbar-settings"
+      class="topbar-btn topbar-btn-primary"
+      type="button"
+      data-i18n-title="topbar.settingsTitle"
+      title="打开设置面板 (Ctrl+Alt)"
+    >
+      <svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span data-i18n="topbar.settingsLabel">设置</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Main Interactive Stage -->
+  <main id="stage">
+    <!-- Drawn Tarot Cards -->
+    <div id="table-cards-layer"></div>
+
+    <!-- Bottom Card Fan Deck -->
+    <div id="fan-layer"></div>
+
+    <!-- Desktop Freeform Text Annotations (Ctrl+T + Click) -->
+    <div id="annotations-layer"></div>
+  </main>
+
+  <!-- Subtle Backdrop when Settings Drawer is Open -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+  <!-- Settings Drawer (Triggered by Top-Right Settings Button or Ctrl+Alt) -->
+  <aside id="settings-drawer" class="drawer closed" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 data-i18n="drawer.title">✦ 占卜台设置</h2>
+        <span class="drawer-sub" data-i18n="drawer.subtitle">点击右上角设置按钮或按 Ctrl + Alt 随时开关</span>
+      </div>
+      <button id="btn-close-drawer" class="drawer-close" data-i18n-title="drawer.closeTitle" title="关闭 (Esc / Ctrl+Alt)">×</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- 0. Language -->
+      <section class="drawer-section">
+        <h3 data-i18n="section.language">界面语言 / Language</h3>
+        <div class="lang-segmented" role="group" aria-label="Language">
+          <button id="btn-lang-zh" type="button" class="lang-seg-btn" data-lang="zh" data-i18n="lang.zh">简体中文</button>
+          <button id="btn-lang-en" type="button" class="lang-seg-btn" data-lang="en" data-i18n="lang.en">English</button>
+        </div>
+      </section>
+
+      <!-- 1. Window & Display -->
+      <section class="drawer-section">
+        <h3 data-i18n="section.window">窗口与背景光效</h3>
+        <label class="switch-row">
+          <div class="switch-label-group">
+            <span class="switch-title" data-i18n="window.borderlessTitle">无边框全屏模式</span>
+            <span class="switch-desc" data-i18n="window.borderlessDesc">铺满当前屏幕且不遮挡独立释义悬浮窗</span>
+          </div>
+          <input id="toggle-borderless" type="checkbox" class="switch-input" />
+          <span class="switch-track"></span>
+        </label>
+
+        <div class="drawer-btn-row">
+          <button id="btn-companion-open" class="btn-primary" data-i18n="window.companionOpen">打开 / 置顶释义悬浮窗</button>
+          <button id="btn-companion-close" class="btn-secondary" style="flex: 0 0 auto; padding: 8px 12px;" data-i18n="window.companionClose">关闭浮窗</button>
+        </div>
+
+        <div class="field-group">
+          <label for="input-glow-brightness">
+            <span data-i18n="window.glowLabel">背景圆圈音频发光亮度</span>
+            <span id="glow-brightness-pct" class="val-badge">100%</span>
+          </label>
+          <input id="input-glow-brightness" type="range" min="0" max="200" step="5" value="100" />
+        </div>
+
+        <div class="field-group">
+          <label for="input-local-url" data-i18n="window.localUrlLabel">本地访问 / 浏览器源地址</label>
+          <div class="drawer-btn-row">
+            <input id="input-local-url" type="text" readonly />
+            <button id="btn-copy-local-url" class="btn-secondary" style="flex: 0 0 auto; padding: 0 12px;" data-i18n="window.copyBtn">复制</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Deck Controls -->
+      <section class="drawer-section">
+        <div class="section-head-row">
+          <h3 data-i18n="section.deck">牌组与桌面控制</h3>
+          <span id="deck-mode-text" class="mode-tag">全塔罗牌 · 78张</span>
+        </div>
+        <div class="drawer-btn-row">
+          <button id="btn-shuffle" class="btn-secondary" data-i18n="deck.shuffleBtn">洗牌 (Ctrl+R)</button>
+          <button id="btn-toggle-arcana" class="btn-secondary" data-i18n="deck.arcanaBtn">切换大阿卡纳 (Ctrl+S)</button>
+        </div>
+        <div class="drawer-btn-row">
+          <button id="btn-recall-cards" class="btn-secondary" data-i18n="deck.recallBtn">收回桌面卡牌</button>
+          <button id="btn-clear-annotations" class="btn-secondary" data-i18n="deck.clearAnnBtn">清空桌面文字注释</button>
+        </div>
+      </section>
+
+      <!-- 3. Interface Scale -->
+      <section class="drawer-section">
+        <div class="section-head-row">
+          <h3 data-i18n="section.scale">界面尺寸调节</h3>
+          <button id="btn-reset-scales" class="link-btn" data-i18n="scale.resetBtn">恢复默认最小</button>
+        </div>
+        <div class="field-group">
+          <label for="input-card-scale">
+            <span data-i18n="scale.cardLabel">卡牌大小</span>
+            <span id="card-scale-pct" class="val-badge">100%</span>
+          </label>
+          <input id="input-card-scale" type="range" min="100" max="165" step="5" value="100" />
+        </div>
+        <div class="field-group">
+          <label for="input-font-scale">
+            <span data-i18n="scale.fontLabel">字体大小</span>
+            <span id="font-scale-pct" class="val-badge">100%</span>
+          </label>
+          <input id="input-font-scale" type="range" min="100" max="165" step="5" value="100" />
+        </div>
+      </section>
+
+      <!-- 4. Sound Effects -->
+      <section class="drawer-section">
+        <div class="section-head-row">
+          <h3 data-i18n="section.audio">全局音效</h3>
+          <button id="btn-mute" class="mute-chip">音效已开启</button>
+        </div>
+        <div class="field-group">
+          <label for="input-volume">
+            <span data-i18n="audio.volumeLabel">音量大小</span>
+            <span id="volume-pct" class="val-badge">82%</span>
+          </label>
+          <input id="input-volume" type="range" min="0" max="100" value="82" />
+        </div>
+      </section>
+
+      <!-- 5. Optional Custom Source Monitor (Blank by Default) -->
+      <section class="drawer-section">
+        <div class="section-head-row">
+          <h3 data-i18n="section.monitor">自定义信息源监控（可选）</h3>
+          <span class="mode-tag" data-i18n="monitor.badgeOptional">留空不影响使用</span>
+        </div>
+
+        <div class="monitor-status-card">
+          <span class="status-dot" id="monitor-dot"></span>
+          <div class="monitor-status-copy">
+            <div id="monitor-status-text" class="monitor-status-main" data-i18n="monitor.statusIdle">未启用监控</div>
+            <div id="monitor-detail-text" class="monitor-status-sub" data-i18n="monitor.detailIdle">填写任意 HTTP(S) JSON 或 WS(S) 地址后，点击「开始监控」即可手动监听</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-monitor-url" data-i18n="monitor.urlLabel">自定义监听地址（HTTP / HTTPS / WS / WSS）</label>
+          <input
+            id="input-monitor-url"
+            type="text"
+            value=""
+            data-i18n-placeholder="monitor.urlPlaceholder"
+            placeholder="可选，留空即可，例如 http://127.0.0.1:8080/feed 或 ws://127.0.0.1:8080/ws"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="input-monitor-interval">
+            <span data-i18n="monitor.intervalLabel">HTTP 轮询间隔（秒）</span>
+            <span id="monitor-interval-val" class="val-badge">10s</span>
+          </label>
+          <input id="input-monitor-interval" type="range" min="2" max="60" step="1" value="10" />
+        </div>
+
+        <label class="switch-row">
+          <div class="switch-label-group">
+            <span class="switch-title" data-i18n="monitor.toastTitle">新消息桌面轻提示</span>
+            <span class="switch-desc" data-i18n="monitor.toastDesc">监控源收到新内容时在顶部弹出轻提示</span>
+          </div>
+          <input id="toggle-monitor-toast" type="checkbox" class="switch-input" checked />
+          <span class="switch-track"></span>
+        </label>
+
+        <div class="drawer-btn-row">
+          <button id="btn-monitor-start" class="btn-primary" data-i18n="monitor.startBtn">开始监控</button>
+          <button id="btn-monitor-stop" class="btn-secondary" data-i18n="monitor.stopBtn">停止监控</button>
+        </div>
+        <div class="drawer-btn-row">
+          <button id="btn-monitor-fetch" class="btn-secondary" data-i18n="monitor.fetchOnceBtn">单次拉取</button>
+          <button id="btn-monitor-clear" class="btn-secondary" data-i18n="monitor.clearLogBtn">清空记录</button>
+        </div>
+
+        <div id="monitor-feed-list" class="monitor-feed-list">
+          <div class="empty-feed-hint" data-i18n="monitor.feedEmpty">暂无监控消息记录</div>
+        </div>
+      </section>
+
+      <!-- 6. Shortcuts & Interaction Tips -->
+      <section class="drawer-section tips-section">
+        <h3 data-i18n="section.tips">快捷键与交互说明</h3>
+        <ul>
+          <li data-i18n-html="tips.settings"></li>
+          <li data-i18n-html="tips.draw"></li>
+          <li data-i18n-html="tips.tilt"></li>
+          <li data-i18n-html="tips.annotation"></li>
+          <li data-i18n-html="tips.deck"></li>
+        </ul>
+      </section>
+    </div>
+  </aside>
+
+  <script src="/web/i18n.js"></script>
+  <script src="/web/tarot-data.js"></script>
+  <script src="/web/audio-engine.js"></script>
+  <script src="/web/cards-engine.js"></script>
+  <script src="/web/annotations-engine.js"></script>
+  <script src="/web/app.js"></script>
+</body>
+</html>

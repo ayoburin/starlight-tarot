@@ -1,0 +1,20 @@
+name: Bug report / 问题反馈
+description: Report reproducible software issues
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include actual and expected behavior. Remove private data and tokens.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, OS, browser / 版本、系统、浏览器
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or screenshots / 脱敏日志或截图

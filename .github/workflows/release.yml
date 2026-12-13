@@ -1,0 +1,66 @@
+name: Windows release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag (vX.Y.Z)'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements-build.txt
+      - run: python -m unittest discover -s tests -v
+      - run: node --test tests/deck.test.cjs
+      - run: python build_exe.py
+      - run: python scripts/smoke_exe.py dist/StarlightTarot.exe
+      - name: Hash executable
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/StarlightTarot.exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "SHA256 $hash"
+          "$hash  StarlightTarot.exe" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: |
+            dist/StarlightTarot.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+  draft-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: dist
+      - name: Create draft release for maintainer review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][a-zA-Z0-9.-]+)?$ ]] || exit 1
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
+            args=(--target "$GITHUB_SHA")
+          else
+            args=(--verify-tag)
+          fi
+          gh release create "$TAG" dist/StarlightTarot.exe dist/SHA256SUMS.txt "${args[@]}" --draft --generate-notes --title "Starlight Tarot $TAG"

@@ -1,0 +1,38 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+
+# Runtime local config & browser profiles
+config.json
+.app_profile/
+*.log
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets / local-only original media
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.exe
+*.zip
+.pytest_cache/
+coverage.xml
+htmlcov/
+local-original-assets/

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="companion.docTitle">星月塔罗 · 牌义与星象释义浮窗</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/web/companion.css" />
+</head>
+<body>
+  <header class="comp-header">
+    <div class="comp-title-row">
+      <div class="comp-title-group">
+        <span class="comp-star">✦</span>
+        <div>
+          <h1 data-i18n="companion.heading">牌义与星象释义浮窗</h1>
+          <div id="comp-counter" class="comp-counter" data-i18n="companion.waiting">等待抽牌 · 实时同步中</div>
+        </div>
+      </div>
+      <div class="comp-actions">
+        <button id="btn-comp-lang" class="chip-btn" data-i18n-title="topbar.langTitle" title="切换语言 (中文 / English)" data-i18n="topbar.langShort">EN</button>
+        <button id="btn-peek" class="chip-btn" data-i18n-title="companion.peekTitle" title="切换是否提前查看桌面上尚未翻开的牌义">未翻隐藏</button>
+        <button id="btn-pin" class="chip-btn active" data-i18n-title="companion.pinTitle" title="切换窗口始终显示在最前面">已置顶</button>
+      </div>
+    </div>
+    <div class="comp-sliders">
+      <div class="comp-slider-row">
+        <span class="slider-label" data-i18n="companion.fontSize">字体大小</span>
+        <input id="input-font-size" type="range" min="85" max="160" step="5" value="100" />
+        <span id="font-size-val" class="slider-val">100%</span>
+      </div>
+      <div class="comp-slider-row">
+        <span class="slider-label" data-i18n="companion.opacity">不透明度</span>
+        <input id="input-opacity" type="range" min="48" max="100" step="2" value="96" />
+        <span id="opacity-val" class="slider-val">96%</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="comp-body" class="comp-body">
+    <div id="empty-state" class="empty-state">
+      <div class="empty-moon">☾</div>
+      <p class="empty-main" data-i18n="companion.emptyMain">当前桌面尚未抽出塔罗牌</p>
+      <p class="empty-sub" data-i18n="companion.emptySub">在主窗口拖拽底部牌扇抽牌并点击翻开后，此处将实时显示每张牌的牌面描述、百科释义、元素尊贵与星象相位关系。</p>
+    </div>
+
+    <!-- Spread Astrology & Element Interaction Summary -->
+    <section id="spread-analysis" class="analysis-card hidden"></section>
+
+    <!-- Individual Drawn Cards Lore -->
+    <section id="cards-lore-list" class="cards-lore-list"></section>
+  </main>
+
+  <script src="/web/i18n.js"></script>
+  <script src="/web/tarot-data.js"></script>
+  <script src="/web/tarot-lore-en.js"></script>
+  <script src="/web/tarot-lore.js"></script>
+  <script src="/web/companion.js"></script>
+</body>
+</html>
